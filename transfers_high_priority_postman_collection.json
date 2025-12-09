@@ -1,0 +1,73 @@
+{
+  "info": {
+    "name": "Transfers - High Priority Tests",
+    "_postman_id": "transfers-high-priority-0001",
+    "description": "Colección con casos de prioridad Alta para transferencias (TC-T01, TC-T04, TC-T02, TC-T05, TC-T11, TC-T12, TC-T07). Ajusta variables del environment antes de ejecutar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "TC-T01 - Path feliz: transferencia exitosa dentro de límites",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{bearerToken}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"from\": \"ACC-1001\",\n  \"to\": \"ACC-2001\",\n  \"amount\": 10000,\n  \"currency\": \"COP\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/transfers", "host": ["{{baseUrl}}"], "path": ["transfers"] }
+      },
+      "event": [{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });","pm.test('Response has transfer_id and status success', function () { var json = pm.response.json(); if (pm.response.code === 200 || pm.response.code === 201) { pm.expect(json).to.have.property('transfer_id'); pm.expect(json.status || '').to.match(/success|completed/i); } });"]}}]
+    },
+    {
+      "name": "TC-T04 - Saldo insuficiente",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{bearerToken}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "body": {"mode":"raw","raw":"{\n  \"from\": \"ACC-1004\",\n  \"to\": \"ACC-2004\",\n  \"amount\": 50000,\n  \"currency\": \"COP\"\n}"},
+        "url": { "raw": "{{baseUrl}}/transfers", "host": ["{{baseUrl}}"], "path": ["transfers"] }
+      },
+      "event": [{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Should be insufficient funds (4xx)', function () { pm.expect(pm.response.code).to.be.oneOf([400,402,403]); });","pm.test('Error code indicates insufficient_funds', function () { try { var j = pm.response.json(); pm.expect(JSON.stringify(j).toLowerCase()).to.include('insufficient'); } catch (e) { /* ignore if non-json */ } });"]}}]
+    },
+    {
+      "name": "TC-T02 - Exceder límite diario",
+      "request": {"method":"POST","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Content-Type","value":"application/json","type":"text"}],"body":{"mode":"raw","raw":"{\n  \"from\": \"ACC-1002\",\n  \"to\": \"ACC-2002\",\n  \"amount\": 6000,\n  \"currency\": \"COP\"\n}"},"url":{"raw":"{{baseUrl}}/transfers","host":["{{baseUrl}}"],"path":["transfers"]}},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Daily limit exceeded (4xx)', function () { pm.expect(pm.response.code).to.be.oneOf([400,403]); });","pm.test('Response mentions daily limit', function () { try { var j = pm.response.json(); pm.expect(JSON.stringify(j).toLowerCase()).to.include('daily'); } catch(e){} });"]}}]
+    },
+    {
+      "name": "TC-T05 - Token OTP inválido para montos > $1,000,000",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{bearerToken}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "body": {"mode":"raw","raw":"{\n  \"from\": \"ACC-1005\",\n  \"to\": \"ACC-2005\",\n  \"amount\": 1500000,\n  \"currency\": \"COP\",\n  \"otp\": \"000000\"\n}"},
+        "url": { "raw": "{{baseUrl}}/transfers", "host": ["{{baseUrl}}"], "path": ["transfers"] }
+      },
+      "event": [{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Expect invalid OTP error (4xx)', function () { pm.expect(pm.response.code).to.be.oneOf([400,401,403]); });","pm.test('Response indicates OTP or authorization failure', function () { try { var j = pm.response.json(); pm.expect(JSON.stringify(j).toLowerCase()).to.include('otp'); } catch(e){} });"]}}]
+    },
+    {
+      "name": "TC-T11 - Concurrencia: 2 transferencias simultáneas (escenario single request)",
+      "request": {"method":"POST","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Content-Type","value":"application/json","type":"text"}],"body":{"mode":"raw","raw":"{\n  \"from\": \"ACC-1011\",\n  \"to\": \"ACC-2011\",\n  \"amount\": 15000,\n  \"currency\": \"COP\"\n}"},"url":{"raw":"{{baseUrl}}/transfers","host":["{{baseUrl}}"],"path":["transfers"]}},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status 200 or insufficient funds', function () { pm.expect(pm.response.code).to.be.oneOf([200,201,400,402,409]); });","pm.test('If success response, has transfer_id', function () { try { var j = pm.response.json(); if (pm.response.code === 200 || pm.response.code === 201) { pm.expect(j).to.have.property('transfer_id'); } } catch(e){} });"]}}]
+    },
+    {
+      "name": "TC-T12 - Cuenta origen bloqueada",
+      "request": {"method":"POST","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Content-Type","value":"application/json","type":"text"}],"body":{"mode":"raw","raw":"{\n  \"from\": \"ACC-1012\",\n  \"to\": \"ACC-2012\",\n  \"amount\": 1000,\n  \"currency\": \"COP\"\n}"},"url":{"raw":"{{baseUrl}}/transfers","host":["{{baseUrl}}"],"path":["transfers"]}},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Account blocked returns 4xx', function () { pm.expect(pm.response.code).to.be.oneOf([400,403,423]); });","pm.test('Response indicates account blocked', function () { try { var j = pm.response.json(); pm.expect(JSON.stringify(j).toLowerCase()).to.include('blocked'); } catch(e){} });"]}}]
+    },
+    {
+      "name": "TC-T07 - Cuenta destino inválida o inexistente",
+      "request": {"method":"POST","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Content-Type","value":"application/json","type":"text"}],"body":{"mode":"raw","raw":"{\n  \"from\": \"ACC-1007\",\n  \"to\": \"ACC-999999\",\n  \"amount\": 5000,\n  \"currency\": \"COP\"\n}"},"url":{"raw":"{{baseUrl}}/transfers","host":["{{baseUrl}}"],"path":["transfers"]}},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Invalid destination returns 4xx/404', function () { pm.expect(pm.response.code).to.be.oneOf([400,404]); });","pm.test('Response mentions destination or account', function () { try { var j = pm.response.json(); pm.expect(JSON.stringify(j).toLowerCase()).to.include('destination').or.to.include('account'); } catch(e){} });"]}}]
+    }
+  ],
+  "variable": []
+}

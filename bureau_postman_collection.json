@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "Bureau Credit API - Test Cases",
+    "_postman_id": "b0d3c3f4-0000-4000-8000-000000000001",
+    "description": "Colección con 15 casos de prueba para la API del Bureau de Crédito (integración de prueba). Reemplaza variables de entorno antes de ejecutar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "TC-01 - Path feliz: cliente con buen historial",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{bearerToken}}", "type": "text" },
+          { "key": "Accept", "value": "application/json", "type": "text" }
+        ],
+        "url": { "raw": "{{baseUrl}}/bureau/credit-history?document=80000001", "host": ["{{baseUrl}}"], "path": ["bureau","credit-history"], "query": [{"key":"document","value":"80000001"}] }
+      },
+      "event": [{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 200', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"]}}]
+    },
+    {
+      "name": "TC-02 - Cliente con deudas activas",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history?document=80000002","host":["{{baseUrl}}"],"path":["bureau","credit-history"],"query":[{"key":"document","value":"80000002"}] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 200', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"]}}]
+    },
+    {
+      "name": "TC-03 - Cliente en lista de riesgo CIFIN",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history?document=80000003","host":["{{baseUrl}}"],"path":["bureau","credit-history"],"query":[{"key":"document","value":"80000003"}] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 200', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"]}}]
+    },
+    {
+      "name": "TC-04 - Validación: documento válido (formato correcto)",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history?document=12345678","host":["{{baseUrl}}"],"path":["bureau","credit-history"],"query":[{"key":"document","value":"12345678"}] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 200 or 404', function () { pm.expect(pm.response.code).to.be.oneOf([200,404]); });"]}}]
+    },
+    {
+      "name": "TC-05 - Validación: documento inválido (formato incorrecto)",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history?document=ABC123","host":["{{baseUrl}}"],"path":["bureau","credit-history"],"query":[{"key":"document","value":"ABC123"}] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 400', function () { pm.expect(pm.response.code).to.be.oneOf([400]); });"]}}]
+    },
+    {
+      "name": "TC-06 - Validación: documento vacío / parámetro faltante",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history","host":["{{baseUrl}}"],"path":["bureau","credit-history"] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 400', function () { pm.expect(pm.response.code).to.be.oneOf([400]); });"]}}]
+    },
+    {
+      "name": "TC-07 - Manejo error: servicio del Bureau caído (503)",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history?document=80000004","host":["{{baseUrl}}"],"path":["bureau","credit-history"],"query":[{"key":"document","value":"80000004"}] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 200, 502 or 503', function () { pm.expect(pm.response.code).to.be.oneOf([200,502,503]); });"]}}]
+    },
+    {
+      "name": "TC-08 - Manejo timeout: respuesta tarda >5s",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history?document=80000005","host":["{{baseUrl}}"],"path":["bureau","credit-history"],"query":[{"key":"document","value":"80000005"}] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 200 or 504', function () { pm.expect(pm.response.code).to.be.oneOf([200,504]); });"]}}]
+    },
+    {
+      "name": "TC-09 - Manejo respuesta inválida / JSON malformado",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history?document=80000006","host":["{{baseUrl}}"],"path":["bureau","credit-history"],"query":[{"key":"document","value":"80000006"}] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 500 or 502', function () { pm.expect(pm.response.code).to.be.oneOf([500,502]); });"]}}]
+    },
+    {
+      "name": "TC-10 - Edge: documento duplicado (registros múltiples)",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history?document=90000001","host":["{{baseUrl}}"],"path":["bureau","credit-history"],"query":[{"key":"document","value":"90000001"}] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 200 or 409', function () { pm.expect(pm.response.code).to.be.oneOf([200,409]); });"]}}]
+    },
+    {
+      "name": "TC-11 - Edge: cliente extranjero (pasaporte)",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history?document=PA123456&document_type=passport&country=US","host":["{{baseUrl}}"],"path":["bureau","credit-history"],"query":[{"key":"document","value":"PA123456"},{"key":"document_type","value":"passport"},{"key":"country","value":"US"}] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 200 or 400', function () { pm.expect(pm.response.code).to.be.oneOf([200,400]); });"]}}]
+    },
+    {
+      "name": "TC-12 - Edge: sin historial (nuevo cliente)",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history?document=80000007","host":["{{baseUrl}}"],"path":["bureau","credit-history"],"query":[{"key":"document","value":"80000007"}] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 200', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"]}}]
+    },
+    {
+      "name": "TC-13 - Edge: respuesta muy grande (performance)",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history?document=80000008","host":["{{baseUrl}}"],"path":["bureau","credit-history"],"query":[{"key":"document","value":"80000008"}] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 200', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"]}}]
+    },
+    {
+      "name": "TC-14 - Edge: tasa límite / concurrencia",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history?document=80000001","host":["{{baseUrl}}"],"path":["bureau","credit-history"],"query":[{"key":"document","value":"80000001"}] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 200 or 429', function () { pm.expect(pm.response.code).to.be.oneOf([200,429]); });"]}}]
+    },
+    {
+      "name": "TC-15 - Edge: encoding y caracteres especiales en nombres",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{bearerToken}}","type":"text"},{"key":"Accept","value":"application/json","type":"text"}],"url":{"raw":"{{baseUrl}}/bureau/credit-history?document=80000009","host":["{{baseUrl}}"],"path":["bureau","credit-history"],"query":[{"key":"document","value":"80000009"}] }},
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Status is 200', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"]}}]
+    }
+  ],
+  "variable": []
+}
